@@ -1,0 +1,188 @@
+# Task 1
+
+# A unique ID should be genrated using counter plus 10000 and assigned as requsition ID
+
+REQUISITION_COUNTER = 10000  # Global counter for unique Requisition IDs
+ 
+# Task 2
+
+#Create Python function requisition_total call the staff_info from task1 and ask the staff to input this requisition item(each item with price)
+ 
+class RequisitionSystem:
+
+    all_requisitions = []
+ 
+    def __init__(self, date, staff_id, staff_name, total):
+
+        global REQUISITION_COUNTER
+
+        REQUISITION_COUNTER += 1
+
+        self.requisition_id = REQUISITION_COUNTER
+
+        self.date = date
+
+        self.staff_id = staff_id
+
+        self.staff_name = staff_name
+
+        self.total = total
+
+        self.status = "Pending"
+
+        self.approval_ref = "Not available"
+
+        RequisitionSystem.all_requisitions.append(self)
+ 
+# Task 3
+
+#Creat python function requisition_approval to approve If the total is less than $500, the requisition is Approved,and if more the status is pending
+
+#An approval reference number is made by joining the staff ID and the last 3 digits of the requisition ID.if the total more tham $500 status is Pending and no aproval refgrence is given(n/a )
+
+    def requisition_approval(self):
+
+        """
+
+        Automatically updates the status:
+
+        - Approved: total < 500
+
+        - Pending: 500 <= total < 3000
+
+        - Not Approved: total >= 3000
+
+        """
+
+        if self.total < 500:
+
+            self.status = "Approved"
+
+            self.approval_ref = self.staff_id + str(self.requisition_id)[-3:]
+
+        elif 500 <= self.total < 3000:
+
+            self.status = "Pending"
+
+            self.approval_ref = "Not available"
+
+        else:
+
+            self.status = "Not Approved"
+
+            self.approval_ref = "Not available"
+ 
+# Task 4
+
+#Calls requisition_approval() to get the final details.
+
+#prints everything in aclean form
+
+    @classmethod
+
+    def display_requisitions(cls):
+
+        print("\n===============================")
+
+        print("     Displaying Requisitions")
+
+        print("===============================")
+
+        for r in cls.all_requisitions:
+
+            print(f"\nDate: {r.date}")
+
+            print(f"Requisition ID: {r.requisition_id}")
+
+            print(f"Staff ID: {r.staff_id}")
+
+            print(f"Staff Name: {r.staff_name}")
+
+            print(f"Total: ${r.total:.2f}")
+
+            print(f"Status: {r.status}")
+
+            print(f"Approval Reference Number: {r.approval_ref}")
+ 
+# Task 5 
+
+# call requisition_statistics to get the final statistics details
+
+#prints everything in aclean form
+
+    @classmethod
+
+    def requisition_statistics(cls):
+
+        total = len(cls.all_requisitions)
+
+        approved = sum(1 for r in cls.all_requisitions if r.status == "Approved")
+
+        pending = sum(1 for r in cls.all_requisitions if r.status == "Pending")
+
+        not_approved = sum(1 for r in cls.all_requisitions if r.status == "Not Approved")
+ 
+        print("\nDisplaying the Requisition Statistics\n")
+
+        print(f"The total number of requisitions submitted: {total}")
+
+        print(f"The total number of approved requisitions: {approved}")
+
+        print(f"The total number of pending requisitions: {pending}")
+
+        print(f"The total number of not approved requisitions: {not_approved}")
+ 
+if __name__ == "__main__":
+
+    print("=======================================")
+
+    print("       REQUISITION SYSTEM START")
+
+    print("=======================================")
+ 
+    try:
+
+        count = int(input("How many requisitions do you want to submit? (e.g., 4): "))
+
+    except ValueError:
+
+        count = 4  # Default value
+ 
+    for i in range(count):
+
+        print(f"\n--- Submitting Requisition {i+1} ---")
+
+        date = input("Enter Date (dd/mm/yyyy): ").strip()
+
+        staff_id = input("Enter Staff ID: ").strip()
+
+        staff_name = input("Enter Staff Name: ").strip()
+ 
+        # Get the total requisition amount
+
+        while True:
+
+            try:
+
+                total = float(input("Enter Total Requisition Amount ($): "))
+
+                break
+
+            except ValueError:
+
+                print("Please enter a valid numeric value for amount.")
+ 
+        # Create the requisition
+
+        req = RequisitionSystem(date, staff_id, staff_name, total)
+
+        req.requisition_approval()
+ 
+# Display all requisitions and statistics
+
+    RequisitionSystem.display_requisitions()
+
+    RequisitionSystem.requisition_statistics()
+ 
+    print("\nProgram completed successfully.")
+ 
